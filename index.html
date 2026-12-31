@@ -1,128 +1,164 @@
 
-<!doctype html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#080d16">
-<title>WORLD WATCH — Centro de situación</title>
+<title>WORLDWATCH | Global Intelligence</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
-:root{--bg:#080d16;--panel:#101a28;--line:#243348;--muted:#8fa2b9;--text:#e8f0fa;--cyan:#53d8e8;--red:#ff5d6c;--amber:#ffbd59;--green:#64d9a1}
+:root{
+ --bg:#080d16;--panel:#101b2a;--panel2:#142235;
+ --line:#26384d;--text:#e8f1fb;--muted:#91a5bc;
+ --cyan:#58d9eb;--green:#65dda5;--amber:#ffc36b;--red:#ff6474;
+}
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(ellipse at 50% -20%,#18314a 0%,var(--bg) 55%);color:var(--text);font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
-header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line);background:#0b1320ef;position:sticky;top:0;z-index:1000}
-.brand{font-weight:850;letter-spacing:.16em;font-size:15px}
-.brand span{color:var(--cyan)}
-.sub{color:var(--muted);font-size:11px;letter-spacing:.08em;margin-top:2px}
-.status{display:flex;gap:8px;align-items:center;color:var(--green);font-size:11px}
-.dot{width:7px;height:7px;background:var(--green);border-radius:50%;box-shadow:0 0 10px var(--green)}
-main{padding:14px;max-width:1600px;margin:auto}
-.top{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
-.metric,.panel{background:linear-gradient(145deg,#121e2d,#0d1623);border:1px solid var(--line);border-radius:12px}
-.metric{padding:12px 14px}
-.metric small{color:var(--muted);display:block;font-size:10px;letter-spacing:.12em}
-.metric strong{font-size:18px;display:block;margin-top:4px}
-.metric em{font-style:normal;color:var(--cyan);font-size:11px}
-.layout{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(280px,.85fr);gap:12px}
-.panel{overflow:hidden}
-.panelhead{padding:12px 14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
-.panelhead b{font-size:12px;letter-spacing:.12em}
-.panelhead span{color:var(--muted);font-size:10px}
-#map{height:590px;background:#0b1420}
+body{margin:0;background:var(--bg);color:var(--text);
+font:13px/1.5 system-ui,Segoe UI,sans-serif}
+header{height:65px;display:flex;justify-content:space-between;
+align-items:center;padding:0 22px;background:#0c1522;
+border-bottom:1px solid var(--line);position:sticky;top:0;z-index:1000}
+.logo{font-size:17px;font-weight:900;letter-spacing:3px}
+.logo span{color:var(--cyan)}
+.subtitle{font-size:9px;color:var(--muted);letter-spacing:2px}
+.live{color:var(--green);font-size:11px}
+main{max-width:1700px;margin:auto;padding:16px}
+h2{font-size:12px;letter-spacing:1.5px;margin:0}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin-bottom:12px}
+.metric,.panel{background:linear-gradient(145deg,#142235,#0e1826);
+border:1px solid var(--line);border-radius:11px;overflow:hidden}
+.metric{padding:13px 15px}
+.metric label{display:block;color:var(--muted);font-size:9px;letter-spacing:1.5px}
+.metric strong{display:block;font-size:23px;margin:3px 0}
+.metric small{color:var(--cyan);font-size:10px}
+.watchline{display:flex;align-items:center;gap:12px;padding:10px 14px;
+margin-bottom:12px;border:1px solid var(--line);border-radius:9px;
+background:#101b2a;color:var(--muted);font-size:11px}
+.pulse{height:7px;width:7px;border-radius:50%;background:var(--green);
+box-shadow:0 0 10px var(--green);flex:none}
+.watchline b{color:var(--green);letter-spacing:1px}
+.mainGrid{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(290px,.85fr);gap:12px}
+.panelHead{display:flex;justify-content:space-between;align-items:center;
+padding:13px 15px;border-bottom:1px solid var(--line)}
+.panelHead span{font-size:9px;color:var(--muted)}
+.layers{display:flex;gap:7px;flex-wrap:wrap;padding:10px 12px;
+border-bottom:1px solid var(--line)}
+button{background:#17283c;color:var(--text);border:1px solid #30465d;
+border-radius:7px;padding:7px 11px;font-size:10px;cursor:pointer}
+button.active{background:#123543;border-color:var(--cyan);color:#a9f5ff}
+#map{height:570px;background:#0b1420}
 .leaflet-container{background:#0b1420}
-.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#142235;color:var(--text)}
-.leaflet-control-zoom a{background:#132033!important;color:#eaf4ff!important;border-color:#34465b!important}
-.layers{display:flex;gap:7px;flex-wrap:wrap;padding:10px 12px;border-bottom:1px solid var(--line)}
-button{border:1px solid #31465d;background:#152337;color:#dce9f7;padding:7px 10px;border-radius:8px;font:inherit;font-size:11px;cursor:pointer}
-button.active{border-color:var(--cyan);background:#123141;color:#9df4ff}
-button:active{transform:scale(.98)}
-.feed{max-height:590px;overflow:auto}
-.item{padding:12px 14px;border-bottom:1px solid #1d2b3d}
-.item:last-child{border:0}
-.tag{font-size:9px;letter-spacing:.1em;color:var(--amber);text-transform:uppercase}
-.item a{color:var(--text);text-decoration:none;font-weight:600;display:block;margin:4px 0}
-.item a:hover{color:var(--cyan)}
-.meta{font-size:10px;color:var(--muted)}
-.lower{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
-.quick{display:flex;gap:8px;flex-wrap:wrap;padding:12px}
-.quick a{color:#9eeaf3;text-decoration:none;border:1px solid var(--line);padding:8px 10px;border-radius:8px;font-size:11px}
-.note{padding:12px 14px;color:var(--muted);font-size:11px}
-.embed{height:340px;width:100%;border:0;background:#0d1623}
-.foot{color:#71849b;font-size:10px;padding:16px 4px;text-align:center}
-@media(max-width:850px){
-.layout{grid-template-columns:1fr}
-.top{grid-template-columns:repeat(2,1fr)}
-#map{height:55vh;min-height:390px}
-.feed{max-height:440px}
-.lower{grid-template-columns:1fr}
-header{padding:12px}
-.sub{display:none}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#142438;color:white}
+.leaflet-control-zoom a{background:#142438!important;color:white!important;border-color:#40546b!important}
+.feed{height:570px;overflow:auto}
+.news{padding:13px 14px;border-bottom:1px solid #223247}
+.news .category{font-size:9px;color:var(--amber);letter-spacing:1px}
+.news a{display:block;color:var(--text);text-decoration:none;
+font-weight:650;margin:5px 0}
+.news a:hover{color:var(--cyan)}
+.news small{color:var(--muted);font-size:10px}
+.lower{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:12px}
+.embed{width:100%;height:320px;border:0;background:#101b2a}
+.quakes{max-height:320px;overflow:auto}
+.quake{display:grid;grid-template-columns:43px 1fr;gap:9px;
+padding:10px 12px;border-bottom:1px solid #223247;align-items:center}
+.mag{font-weight:900;font-size:16px;color:var(--amber);text-align:center}
+.mag.high{color:var(--red)}
+.place{font-size:11px;font-weight:650}
+.detail{font-size:10px;color:var(--muted);margin-top:3px}
+.sources{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px}
+.source{display:block;padding:10px;border:1px solid var(--line);
+border-radius:8px;background:#111e2d;text-decoration:none;color:var(--text)}
+.source b{display:block;color:var(--cyan);font-size:11px}
+.source small{display:block;color:var(--muted);font-size:9px;margin-top:3px}
+.note{padding:12px;color:var(--muted);font-size:10px}
+footer{text-align:center;color:#71849b;font-size:10px;padding:20px}
+@media(max-width:900px){
+ .mainGrid{grid-template-columns:1fr}
+ .lower{grid-template-columns:1fr}
+ .feed{height:400px}
+ #map{height:55vh;min-height:390px}
+}
+@media(max-width:600px){
+ header{padding:0 12px}.subtitle{display:none}
+ main{padding:9px}.metrics{grid-template-columns:1fr 1fr}
+ .metric strong{font-size:19px}
 }
 </style>
 </head>
 <body>
 <header>
-<div>
-<div class="brand">WORLD<span>WATCH</span> / GLOBAL</div>
-<div class="sub">CENTRO DE SITUACIÓN · MAPA + ALERTAS + NOTICIAS</div>
-</div>
-<div class="status"><i class="dot"></i><span id="clock">ACTUALIZANDO</span></div>
+ <div>
+  <div class="logo">WORLD<span>WATCH</span> / GLOBAL</div>
+  <div class="subtitle">GLOBAL INTELLIGENCE · SITUATION MONITOR</div>
+ </div>
+ <div class="live">● <span id="clock">CONECTANDO</span> · MADRID</div>
 </header>
 
 <main>
-<section class="top">
-<div class="metric"><small>COBERTURA</small><strong>GLOBAL</strong><em>Mapa interactivo</em></div>
-<div class="metric"><small>SISMOS</small><strong id="quakes">—</strong><em>Últimas 24 horas · USGS</em></div>
-<div class="metric"><small>NOTICIAS</small><strong id="newsCount">—</strong><em>Resultados recientes · GDELT</em></div>
-<div class="metric"><small>ACTUALIZACIÓN</small><strong id="updated">—</strong><em>Datos sujetos a disponibilidad</em></div>
+<section class="metrics">
+ <div class="metric"><label>COBERTURA</label><strong>GLOBAL</strong><small>Monitorización mundial</small></div>
+ <div class="metric"><label>TERREMOTOS</label><strong id="quakeCount">—</strong><small>Últimas 24 horas · USGS</small></div>
+ <div class="metric"><label>NOTICIAS</label><strong id="newsCount">—</strong><small>Últimos titulares · GDELT</small></div>
+ <div class="metric"><label>ÚLTIMA ACTUALIZACIÓN</label><strong id="updated">—</strong><small id="connection">Conectando fuentes…</small></div>
 </section>
 
-<div class="layout">
-<section class="panel">
-<div class="panelhead"><b>MAPA MUNDIAL EN DIRECTO</b><span>Selecciona una capa</span></div>
-<div class="layers">
-<button class="active" data-layer="all">Vista general</button>
-<button data-layer="quakes">Terremotos</button>
-<button data-layer="news">Noticias</button>
-<button data-layer="weather">Meteorología</button>
-<button data-layer="conflict">Conflictos</button>
+<div class="watchline">
+ <i class="pulse"></i><b>GLOBAL WATCH</b>
+ <span>Seguimiento de actividad sísmica, acontecimientos internacionales y meteorología.</span>
 </div>
-<div id="map"></div>
-<div class="note">Los marcadores sísmicos proceden del USGS. Las noticias se geolocalizan cuando el proveedor aporta coordenadas; no todos los acontecimientos aparecen en el mapa.</div>
-</section>
 
-<section class="panel">
-<div class="panelhead"><b>ÚLTIMAS NOTICIAS</b><span id="feedStatus">CARGANDO</span></div>
-<div class="feed" id="feed">
-<div class="note">Cargando titulares internacionales…</div>
-</div>
-</section>
+<div class="mainGrid">
+ <section class="panel">
+  <div class="panelHead"><h2>MAPA MUNDIAL EN DIRECTO</h2><span>CAPAS DE INFORMACIÓN</span></div>
+  <div class="layers">
+   <button class="active" data-layer="all">Vista general</button>
+   <button data-layer="quakes">Terremotos</button>
+   <button data-layer="weather">Meteorología ↗</button>
+   <button data-layer="conflicts">Conflictos ↗</button>
+  </div>
+  <div id="map"></div>
+  <div class="note">Los círculos representan terremotos registrados por USGS durante las últimas 24 horas. Pulsa sobre ellos para consultar sus datos.</div>
+ </section>
+
+ <section class="panel">
+  <div class="panelHead"><h2>ACTUALIDAD INTERNACIONAL</h2><span id="newsStatus">CARGANDO</span></div>
+  <div class="feed" id="newsFeed"><div class="note">Conectando con el proveedor de noticias…</div></div>
+ </section>
 </div>
 
 <div class="lower">
-<section class="panel">
-<div class="panelhead"><b>METEOROLOGÍA GLOBAL</b><span>Radar · viento · satélite</span></div>
-<iframe class="embed" title="Windy weather map" src="https://embed.windy.com/embed2.html?lat=30&lon=0&detailLat=30&detailLon=0&width=650&height=450&zoom=2&level=surface&overlay=rain&product=ecmwf&menu=&message=true&marker=true&calendar=now&pressure=true&type=map&location=coordinates&detail=&metricWind=km%2Fh&metricTemp=%C2%B0C&radarRange=-1"></iframe>
-</section>
+ <section class="panel">
+  <div class="panelHead"><h2>METEOROLOGÍA GLOBAL</h2><span>WINDY</span></div>
+  <iframe class="embed" title="Mapa meteorológico Windy"
+   src="https://embed.windy.com/embed2.html?lat=30&lon=0&detailLat=30&detailLon=0&width=650&height=450&zoom=2&level=surface&overlay=rain&product=ecmwf&menu=&message=true&marker=true&calendar=now&pressure=true&type=map&location=coordinates&metricWind=km%2Fh&metricTemp=%C2%B0C">
+  </iframe>
+  <div class="note">Consulta el mapa meteorológico interactivo de Windy.</div>
+ </section>
 
-<section class="panel">
-<div class="panelhead"><b>ALERTAS Y FUENTES DE SITUACIÓN</b><span>Fuentes externas</span></div>
-<div class="quick">
-<a href="https://www.gdacs.org/" target="_blank" rel="noopener">GDACS · Desastres globales ↗</a>
-<a href="https://www.liveuamap.com/" target="_blank" rel="noopener">Liveuamap · Conflictos ↗</a>
-<a href="https://reliefweb.int/updates" target="_blank" rel="noopener">ReliefWeb · Crisis ↗</a>
-<a href="https://earthquake.usgs.gov/earthquakes/map/" target="_blank" rel="noopener">USGS · Terremotos ↗</a>
-<a href="https://www.eumetsat.int/" target="_blank" rel="noopener">EUMETSAT · Satélite ↗</a>
-<a href="https://www.windy.com/" target="_blank" rel="noopener">Windy · Meteorología ↗</a>
-<a href="https://www.nhc.noaa.gov/" target="_blank" rel="noopener">NHC · Ciclones ↗</a>
-<a href="https://www.emsc-csem.org/" target="_blank" rel="noopener">EMSC · Sismicidad ↗</a>
-</div>
-<div class="note">WORLDWATCH reúne fuentes públicas; no es un sistema oficial de emergencias ni sustituye avisos de Protección Civil.</div>
-</section>
+ <section class="panel">
+  <div class="panelHead"><h2>ACTIVIDAD SÍSMICA</h2><span>USGS · 24 H</span></div>
+  <div class="quakes" id="quakeFeed"><div class="note">Esperando datos…</div></div>
+ </section>
+
+ <section class="panel">
+  <div class="panelHead"><h2>CENTRO DE FUENTES</h2><span>ACCESO DIRECTO</span></div>
+  <div class="sources">
+   <a class="source" href="https://www.gdacs.org/" target="_blank" rel="noopener"><b>GDACS</b><small>Desastres globales</small></a>
+   <a class="source" href="https://www.liveuamap.com/" target="_blank" rel="noopener"><b>Liveuamap</b><small>Conflictos y sucesos</small></a>
+   <a class="source" href="https://reliefweb.int/updates" target="_blank" rel="noopener"><b>ReliefWeb</b><small>Crisis humanitarias</small></a>
+   <a class="source" href="https://earthquake.usgs.gov/earthquakes/map/" target="_blank" rel="noopener"><b>USGS</b><small>Actividad sísmica</small></a>
+   <a class="source" href="https://www.eumetsat.int/" target="_blank" rel="noopener"><b>EUMETSAT</b><small>Satélites</small></a>
+   <a class="source" href="https://www.nhc.noaa.gov/" target="_blank" rel="noopener"><b>NOAA / NHC</b><small>Ciclones tropicales</small></a>
+   <a class="source" href="https://www.emsc-csem.org/" target="_blank" rel="noopener"><b>EMSC</b><small>Sismicidad europea</small></a>
+   <a class="source" href="https://www.windy.com/" target="_blank" rel="noopener"><b>WINDY</b><small>Radar y viento</small></a>
+  </div>
+  <div class="note">Fuentes públicas externas. WORLDWATCH no es un sistema oficial de emergencias.</div>
+ </section>
 </div>
 
-<div class="foot">WORLDWATCH · Panel personal de seguimiento · Los datos pueden retrasarse y las fuentes pueden cambiar su disponibilidad.</div>
+<footer>WORLDWATCH · GLOBAL SITUATION MONITOR · Datos sujetos a disponibilidad y posibles retrasos.</footer>
 </main>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -130,92 +166,90 @@ header{padding:12px}
 const map=L.map('map',{worldCopyJump:true}).setView([25,0],2);
 
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
-attribution:'&copy; OpenStreetMap contributors',
-maxZoom:19
+ attribution:'&copy; OpenStreetMap contributors',
+ maxZoom:19
 }).addTo(map);
 
 const quakeLayer=L.layerGroup().addTo(map);
-const newsLayer=L.layerGroup().addTo(map);
-
 const fmt=t=>new Date(t).toLocaleString('es-ES',{dateStyle:'short',timeStyle:'short'});
 
 async function loadQuakes(){
-try{
-let r=await fetch('https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_day.geojson');
-let d=await r.json();
-quakeLayer.clearLayers();
-document.getElementById('quakes').textContent=d.features.length;
-d.features.forEach(f=>{
-let [lon,lat,depth]=f.geometry.coordinates;
-let m=f.properties.mag||0;
-let c=L.circleMarker([lat,lon],{
-radius:Math.max(4,Math.min(12,m*2)),
-color:m>=5?'#ff596b':'#ffbd59',
-fillColor:m>=5?'#ff596b':'#ffbd59',
-fillOpacity:.75,
-weight:1
-});
-c.bindPopup(`<b>${f.properties.place||'Terremoto'}</b><br>Magnitud: ${m.toFixed(1)}<br>Profundidad: ${depth} km<br>${fmt(f.properties.time)}<br><a href="${f.properties.url}" target="_blank">Ficha USGS</a>`);
-quakeLayer.addLayer(c);
-});
-}catch(e){
-document.getElementById('quakes').textContent='N/D';
-}
+ try{
+  const response=await fetch('https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_day.geojson');
+  if(!response.ok)throw Error('USGS');
+  const data=await response.json();
+  const events=data.features||[];
+  document.getElementById('quakeCount').textContent=events.length;
+  quakeLayer.clearLayers();
+
+  events.forEach(event=>{
+   const [lon,lat,depth]=event.geometry.coordinates;
+   const p=event.properties;
+   const mag=p.mag||0;
+   const marker=L.circleMarker([lat,lon],{
+    radius:Math.max(4,Math.min(13,mag*2)),
+    color:mag>=5?'#ff6474':'#ffc36b',
+    fillColor:mag>=5?'#ff6474':'#ffc36b',
+    fillOpacity:.8,weight:1
+   });
+   marker.bindPopup(`<b>${p.place||'Terremoto'}</b><br>Magnitud: ${mag.toFixed(1)}<br>Profundidad: ${depth} km<br>${fmt(p.time)}<br><a href="${p.url}" target="_blank">Ver ficha USGS</a>`);
+   quakeLayer.addLayer(marker);
+  });
+
+  const top=[...events].sort((a,b)=>(b.properties.mag||0)-(a.properties.mag||0)).slice(0,8);
+  document.getElementById('quakeFeed').innerHTML=top.map(e=>{
+   const p=e.properties,m=p.mag||0;
+   return `<div class="quake"><div class="mag ${m>=5?'high':''}">M${m.toFixed(1)}</div><div><div class="place">${p.place||'Ubicación no disponible'}</div><div class="detail">${fmt(p.time)} · Profundidad ${Math.round(e.geometry.coordinates[2])} km</div></div></div>`;
+  }).join('')||'<div class="note">No hay eventos disponibles.</div>';
+ }catch(error){
+  document.getElementById('quakeCount').textContent='N/D';
+  document.getElementById('quakeFeed').innerHTML='<div class="note">No se ha podido conectar con USGS.</div>';
+ }
 }
 
 async function loadNews(){
-const feed=document.getElementById('feed');
-try{
-let url='https://api.gdeltproject.org/api/v2/doc/doc?query=(war%20OR%20conflict%20OR%20earthquake%20OR%20flood%20OR%20election)&mode=ArtList&format=json&maxrecords=35&sort=DateDesc';
-let r=await fetch(url);
-if(!r.ok)throw Error('feed');
-let d=await r.json();
-let arr=d.articles||[];
-document.getElementById('newsCount').textContent=arr.length;
-feed.innerHTML=arr.map(a=>`<article class="item"><div class="tag">${(a.sourcecountry||'INTERNACIONAL').toUpperCase()} · ${a.domain||'FUENTE'}</div><a href="${a.url}" target="_blank" rel="noopener">${a.title||'Noticia'}</a><div class="meta">${a.seendate?fmt(new Date(a.seendate).getTime()):'Reciente'} · Abrir fuente ↗</div></article>`).join('')||'<div class="note">No hay titulares disponibles en este momento.</div>';
-document.getElementById('feedStatus').textContent='GDELT · EN VIVO';
-}catch(e){
-document.getElementById('newsCount').textContent='N/D';
-document.getElementById('feedStatus').textContent='FUENTE NO DISPONIBLE';
-feed.innerHTML='<div class="note">El proveedor de noticias no ha respondido. Puedes consultar <a style="color:#8eeaf5" href="https://www.reuters.com/world/" target="_blank">Reuters</a>, <a style="color:#8eeaf5" href="https://www.bbc.com/news/world" target="_blank">BBC Mundo</a> o <a style="color:#8eeaf5" href="https://www.liveuamap.com/" target="_blank">Liveuamap</a>.</div>';
-}
+ const feed=document.getElementById('newsFeed');
+ try{
+  const url='https://api.gdeltproject.org/api/v2/doc/doc?query=(war%20OR%20conflict%20OR%20earthquake%20OR%20flood%20OR%20election%20OR%20disaster)&mode=ArtList&format=json&maxrecords=30&sort=DateDesc';
+  const response=await fetch(url);
+  if(!response.ok)throw Error('GDELT');
+  const data=await response.json();
+  const articles=data.articles||[];
+  document.getElementById('newsCount').textContent=articles.length;
+  document.getElementById('newsStatus').textContent='GDELT · ACTIVO';
+  feed.innerHTML=articles.map(a=>`<article class="news"><div class="category">${(a.sourcecountry||'INTERNACIONAL').toUpperCase()} · ${a.domain||'FUENTE'}</div><a href="${a.url}" target="_blank" rel="noopener">${a.title||'Noticia internacional'}</a><small>${a.seendate?fmt(new Date(a.seendate).getTime()):'Reciente'} · Abrir noticia ↗</small></article>`).join('')||'<div class="note">No hay titulares disponibles.</div>';
+ }catch(error){
+  document.getElementById('newsCount').textContent='N/D';
+  document.getElementById('newsStatus').textContent='NO DISPONIBLE';
+  feed.innerHTML='<div class="note">El proveedor de noticias no responde ahora. Puedes consultar <a href="https://www.reuters.com/world/" target="_blank">Reuters</a> o <a href="https://www.bbc.com/news/world" target="_blank">BBC Mundo</a>.</div>';
+ }
 }
 
-document.querySelectorAll('button[data-layer]').forEach(b=>b.addEventListener('click',()=>{
-document.querySelectorAll('button[data-layer]').forEach(x=>x.classList.remove('active'));
-b.classList.add('active');
-let v=b.dataset.layer;
-if(v==='quakes'){
-map.addLayer(quakeLayer);
-map.removeLayer(newsLayer);
-}else if(v==='news'){
-map.removeLayer(quakeLayer);
-map.addLayer(newsLayer);
-}else if(v==='weather'){
-window.open('https://www.windy.com/?rain,25,0,2','_blank');
-}else if(v==='conflict'){
-window.open('https://www.liveuamap.com/','_blank');
-}else{
-map.addLayer(quakeLayer);
-map.addLayer(newsLayer);
-}
-}));
+document.querySelectorAll('[data-layer]').forEach(button=>{
+ button.addEventListener('click',()=>{
+  document.querySelectorAll('[data-layer]').forEach(b=>b.classList.remove('active'));
+  button.classList.add('active');
+  const layer=button.dataset.layer;
+  if(layer==='weather')window.open('https://www.windy.com/?rain,25,0,2','_blank');
+  else if(layer==='conflicts')window.open('https://www.liveuamap.com/','_blank');
+  else if(layer==='quakes'){map.addLayer(quakeLayer);map.setView([20,0],2);}
+  else{map.addLayer(quakeLayer);map.setView([25,0],2);}
+ });
+});
 
 function tick(){
-document.getElementById('clock').textContent='● '+new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit'})+' · MADRID';
+ document.getElementById('clock').textContent=new Date().toLocaleTimeString('es-ES');
 }
-
 async function refresh(){
-await Promise.all([loadQuakes(),loadNews()]);
-document.getElementById('updated').textContent=new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});
-tick();
+ await Promise.all([loadQuakes(),loadNews()]);
+ document.getElementById('updated').textContent=new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});
+ document.getElementById('connection').textContent='Comprobación de fuentes realizada';
 }
-
 refresh();
+tick();
 setInterval(tick,1000);
 setInterval(loadQuakes,300000);
 setInterval(loadNews,600000);
 </script>
 </body>
 </html>
-
