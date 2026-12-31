@@ -128,10 +128,10 @@ header{padding:12px}
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 const map=L.map('map',{worldCopyJump:true}).setView([25,0],2);
-L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{
-attribution:'&copy; OpenStreetMap &copy; CARTO',
-subdomains:'abcd',
-maxZoom:18
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
+attribution:'&copy; OpenStreetMap contributors',
+maxZoom:19
 }).addTo(map);
 
 const quakeLayer=L.layerGroup().addTo(map);
@@ -218,3 +218,4 @@ setInterval(loadNews,600000);
 </script>
 </body>
 </html>
+
